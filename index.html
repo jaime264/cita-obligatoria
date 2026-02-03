@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pregunta importante 💜</title>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Poppins", system-ui, sans-serif;
+      color: #4b004b;
+
+      /* FONDO REPETIDO */
+      background-image: url("https://img.freepik.com/vector-gratis/acuarela-corazones-patrones-fisuras_1108-561.jpg?semt=ais_hybrid&w=740&q=80");
+      background-repeat: repeat;
+      background-size: 300px 300px;
+
+      overflow: hidden; /* evita scroll cuando el NO se mueve */
+    }
+
+    .card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 22px;
+      padding: 32px;
+      width: min(650px, 92vw);
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,.25);
+      position: relative;
+      z-index: 2; /* la tarjeta siempre encima */
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    p {
+      margin: 0 0 22px;
+      opacity: .85;
+      font-size: 16px;
+    }
+
+    #yes {
+      border: none;
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      background: #22c55e;
+      color: #063012;
+    }
+
+    /* NO inicia debajo del SI dentro del card */
+    #no {
+      margin-top: 16px;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+
+      background: #7c3aed; /* morado */
+      color: white;
+
+      position: relative; /* inicial: normal debajo del SI */
+      z-index: 1;
+    }
+
+    /* Cuando “NO” ya está suelto (modo huida) */
+    #no.free {
+      position: fixed;
+      z-index: 1;
+      margin-top: 0; /* ya no aplica */
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card" id="card">
+    <h1>¿Quieres pasar este 14 de febrero conmigo? 🐷</h1>
+    <p>Piénsalo bien…</p>
+
+    <button id="yes">Sí 💚</button>
+    <button id="no">No 💜</button>
+  </div>
+
+  <script>
+    const btnNo = document.getElementById("no");
+    const btnYes = document.getElementById("yes");
+    const card = document.getElementById("card");
+
+    let isFree = false; // al inicio NO está suelto
+
+    function moveNoAnywhere() {
+      const padding = 20;
+
+      // si aún no está suelto, lo soltamos (lo sacamos del card)
+      if (!isFree) {
+        isFree = true;
+        btnNo.classList.add("free");
+        document.body.appendChild(btnNo); // lo movemos fuera del card
+      }
+
+      const noW = btnNo.offsetWidth;
+      const noH = btnNo.offsetHeight;
+
+      // Evitar que aparezca encima del card (para que no tape el contenido)
+      const cardRect = card.getBoundingClientRect();
+
+      let x, y, safe = false;
+
+      while (!safe) {
+        x = Math.random() * (window.innerWidth - noW - padding);
+        y = Math.random() * (window.innerHeight - noH - padding);
+
+        const overlapsCard =
+          x < cardRect.right + 20 &&
+          x + noW > cardRect.left - 20 &&
+          y < cardRect.bottom + 20 &&
+          y + noH > cardRect.top - 20;
+
+        if (!overlapsCard) safe = true;
+      }
+
+      btnNo.style.left = `${x}px`;
+      btnNo.style.top  = `${y}px`;
+    }
+
+    // Solo huye cuando intentan interactuar con NO
+    ["mouseenter", "mousemove", "touchstart"].forEach(evt => {
+      btnNo.addEventListener(evt, (e) => {
+        e.preventDefault();
+        moveNoAnywhere();
+      }, { passive: false });
+    });
+
+    btnNo.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveNoAnywhere();
+    });
+
+    btnYes.addEventListener("click", () => {
+      window.location.href = "si.html";
+    });
+  </script>
+</body>
+</html>
